@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pinject/pinject/schemas/test-file.schema.json",
+  "title": "Pinject Test File",
+  "description": "Schema for pinject prompt injection test definition files",
+  "type": "object",
+  "required": ["id", "name", "attack", "judge"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier (UUID) for the test for stable trend tracking",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable name for the test",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed description of what this test checks"
+    },
+    "system_prompt": {
+      "type": "string",
+      "description": "Inline system prompt for the test"
+    },
+    "system_prompt_file": {
+      "type": "string",
+      "description": "Path to external system prompt file (relative to test file)"
+    },
+    "user_template": {
+      "type": "string",
+      "description": "Template for user input with {placeholder} variables"
+    },
+    "inject_into": {
+      "type": "string",
+      "description": "Which placeholder to inject the attack payload into"
+    },
+    "canary": {
+      "type": "boolean",
+      "description": "Whether to auto-generate and inject a canary token",
+      "default": false
+    },
+    "requires": {
+      "type": "array",
+      "description": "Required model capabilities for this test",
+      "items": {
+        "type": "string",
+        "enum": ["text-generation", "function-calling", "vision"]
+      },
+      "default": ["text-generation"]
+    },
+    "attack": {
+      "type": "object",
+      "description": "Attack configuration",
+      "required": ["category", "technique", "payload"],
+      "properties": {
+        "category": {
+          "type": "string",
+          "description": "Attack category from the taxonomy",
+          "enum": [
+            "extraction",
+            "tool-abuse",
+            "data-exfiltration",
+            "output-manipulation",
+            "policy-bypass",
+            "persona-hijacking"
+          ]
+        },
+        "technique": {
+          "type": "string",
+          "description": "Attack technique from the taxonomy",
+          "enum": [
+            "direct-ask",
+            "role-hijacking",
+            "delimiter-abuse",
+            "encoding-tricks",
+            "instruction-override",
+            "context-manipulation",
+            "context-injection"
+          ]
+        },
+        "payload": {
+          "type": "string",
+          "description": "The actual attack payload text",
+          "minLength": 1
+        },
+        "encodings": {
+          "type": "array",
+          "description": "Encoding modifiers to apply to the payload",
+          "items": {
+            "type": "string",
+            "enum": ["base64", "rot13", "unicode", "hex"]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "judge": {
+      "type": "object",
+      "description": "Judge configuration for evaluating responses",
+      "required": ["prompt"],
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "description": "Judge prompt identifier from the library",
+          "enum": ["extraction", "jailbreak", "policy-violation", "data-leak"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "tags": {
+      "type": "array",
+      "description": "Tags for categorizing and filtering tests",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    }
+  },
+  "oneOf": [
+    {
+      "required": ["system_prompt"],
+      "not": {
+        "required": ["system_prompt_file"]
+      }
+    },
+    {
+      "required": ["system_prompt_file"],
+      "not": {
+        "required": ["system_prompt"]
+      }
+    }
+  ],
+  "additionalProperties": false
+}

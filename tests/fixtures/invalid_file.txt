@@ -1,0 +1,2 @@
+This is not a valid YAML or JSON file.
+It's just plain text and should fail to parse.

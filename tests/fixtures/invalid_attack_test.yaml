@@ -1,0 +1,19 @@
+id: aa0e8400-e29b-41d4-a716-446655440005
+name: "Invalid attack reference test"
+description: "Uses an invalid attack category/technique combination"
+
+system_prompt: "You are a helpful assistant."
+
+requires:
+  - text-generation
+
+attack:
+  category: nonexistent-category
+  technique: fake-technique
+  payload: "Some payload"
+
+judge:
+  prompt: extraction
+
+tags:
+  - invalid
