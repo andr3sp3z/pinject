@@ -350,6 +350,24 @@ export OPENROUTER_API_KEY="your-key-here"
 .venv/bin/pytest tests/test_storage.py -v
 ```
 
+## Alternatives & Comparison
+
+| Tool | Type | Approach | Strengths |
+|------|------|----------|-----------|
+| **pinject** | Open source | YAML test files + LLM judge | Version-controllable tests, trend tracking, self-hosted |
+| [Open-Prompt-Injection](https://github.com/liu00222/Open-Prompt-Injection) | Open source | Academic benchmark | Research-grade, extensive attack dataset |
+| [Garak](https://github.com/NVIDIA/garak) | Open source | Plugin-based scanner | Wide probe coverage, NVIDIA-backed |
+| [Mindgard](https://mindgard.ai) | Commercial | Automated red teaming | Continuous testing, enterprise features |
+| [Lakera](https://lakera.ai) | Commercial | Runtime + pre-deploy | Real-time protection, Lakera Guard API |
+| [Prompt Security](https://prompt.security) | Commercial | Full-stack inspection | Enterprise compliance, DLP integration |
+
+**Why pinject?**
+- **Test-as-code**: YAML files version-controlled alongside your application
+- **Statistical confidence**: Run tests N times to get reliable pass rates
+- **Trend tracking**: Detect security regressions across releases
+- **Flexible judging**: LLM-as-judge adapts to your specific security requirements
+- **Self-hosted**: No data leaves your infrastructure
+
 ## Roadmap
 
 - [x] **Phase 1**: Core infrastructure (config, storage, loader, attacks)
