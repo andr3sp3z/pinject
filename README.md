@@ -258,9 +258,11 @@ ruff format src/
 ## Roadmap
 
 - [x] **Phase 1**: Core infrastructure (config, storage, loader, attacks)
-- [ ] **Phase 2**: Execution engine (runner, judge, canary tokens)
-- [ ] **Phase 3**: Reporting (terminal, JSON, HTML reports)
+- [x] **Phase 2**: Execution engine (runner, judge, canary tokens)
+- [x] **Phase 3**: Reporting (terminal, JSON, HTML reports)
 - [ ] **Phase 4**: CLI (run, validate, list-attacks, report commands)
+
+*Current status: 198 tests passing, 90% coverage*
 
 ## License
 

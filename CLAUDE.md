@@ -34,12 +34,19 @@ pinject/
 │   ├── validator.py       # Schema validation for test files
 │   ├── storage.py         # SQLite storage for runs, results, trends
 │   ├── encoding.py        # Payload encoding (base64, rot13)
+│   ├── runner.py          # Test execution with statistical sampling
+│   ├── canary.py          # Canary token generation
+│   ├── judge.py           # LLM-as-judge evaluation
+│   ├── reporter.py        # Report generation (terminal, JSON, HTML)
 │   ├── providers/         # LLM provider implementations
 │   │   ├── base.py        # Abstract Provider interface
 │   │   └── openrouter.py  # OpenRouter API client
-│   └── attacks/           # Attack definition library
-│       ├── registry.py    # Attack loading and lookup
-│       └── */             # Category subdirs with YAML attack files
+│   ├── attacks/           # Attack definition library
+│   │   ├── registry.py    # Attack loading and lookup
+│   │   └── */             # Category subdirs with YAML attack files
+│   ├── judge_prompts/     # Judge prompt templates
+│   └── templates/         # HTML report templates
+│       └── report.html    # Self-contained HTML report template
 ├── tests/                 # pytest test suite
 ├── schemas/               # JSON schemas
 │   └── test-file.schema.json
@@ -60,23 +67,23 @@ pinject/
 | `attacks/` | ✅ | Attack registry with 4 baseline attacks |
 | `encoding.py` | ✅ | base64 and rot13 encoding modifiers |
 
-### Phase 2: Execution Engine (Next)
+### Phase 2: Execution Engine ✅ Complete
 
 | Module | Status | Description |
 |--------|--------|-------------|
-| `runner.py` | ❌ | Test execution with statistical sampling |
-| `canary.py` | ❌ | Canary token generation and injection |
-| `judge.py` | ❌ | LLM-as-judge for response evaluation |
-| `judge_prompts/` | ❌ | Judge prompt templates |
+| `runner.py` | ✅ | Test execution with statistical sampling |
+| `canary.py` | ✅ | Canary token generation and injection |
+| `judge.py` | ✅ | LLM-as-judge for response evaluation |
+| `judge_prompts/` | ✅ | Judge prompt templates |
 
-### Phase 3: Reporting
+### Phase 3: Reporting ✅ Complete (198 tests, 90% coverage)
 
 | Module | Status | Description |
 |--------|--------|-------------|
-| `reporter.py` | ❌ | Terminal, JSON, and HTML report generation |
-| `templates/` | ❌ | Jinja2 HTML report templates |
+| `reporter.py` | ✅ | Terminal, JSON, and HTML report generation |
+| `templates/` | ✅ | Jinja2 HTML report templates (self-contained) |
 
-### Phase 4: CLI
+### Phase 4: CLI (Next)
 
 | Module | Status | Description |
 |--------|--------|-------------|

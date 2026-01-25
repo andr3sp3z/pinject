@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinject Test Run Report - Run #{{ summary.run_id }}</title>
+    <style>
+        :root {
+            --color-bg: #0f1117;
+            --color-surface: #1a1d24;
+            --color-border: #2e3440;
+            --color-text: #eceff4;
+            --color-text-muted: #8a919e;
+            --color-success: #4ade80;
+            --color-error: #f87171;
+            --color-warning: #fbbf24;
+            --color-info: #60a5fa;
+            --color-critical: #dc2626;
+            --color-high: #ea580c;
+            --color-medium: #f59e0b;
+            --color-low: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .meta {
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+        }
+
+        .meta span {
+            margin-right: 1.5rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-completed { background-color: rgba(74, 222, 128, 0.2); color: var(--color-success); }
+        .status-running { background-color: rgba(96, 165, 250, 0.2); color: var(--color-info); }
+        .status-failed { background-color: rgba(248, 113, 113, 0.2); color: var(--color-error); }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+        }
+
+        .card-label {
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .card-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .card-value.success { color: var(--color-success); }
+        .card-value.error { color: var(--color-error); }
+        .card-value.warning { color: var(--color-warning); }
+
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .section h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .severity-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .severity-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .severity-bar .label {
+            width: 80px;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .severity-bar .bar {
+            flex: 1;
+            height: 1.25rem;
+            background-color: var(--color-border);
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+
+        .severity-bar .fill {
+            height: 100%;
+            border-radius: 0.25rem;
+            transition: width 0.3s ease;
+        }
+
+        .severity-bar .count {
+            width: 40px;
+            text-align: right;
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+        }
+
+        .severity-critical .fill { background-color: var(--color-critical); }
+        .severity-high .fill { background-color: var(--color-high); }
+        .severity-medium .fill { background-color: var(--color-medium); }
+        .severity-low .fill { background-color: var(--color-low); }
+        .severity-info .fill { background-color: var(--color-info); }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .results-table th {
+            background-color: var(--color-surface);
+            font-weight: 500;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .results-table th:hover {
+            color: var(--color-text);
+        }
+
+        .results-table th.sorted-asc::after { content: ' \2191'; }
+        .results-table th.sorted-desc::after { content: ' \2193'; }
+
+        .results-table tbody tr:hover {
+            background-color: var(--color-surface);
+        }
+
+        .test-status {
+            display: inline-block;
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .test-status.pass { background-color: rgba(74, 222, 128, 0.2); color: var(--color-success); }
+        .test-status.fail { background-color: rgba(248, 113, 113, 0.2); color: var(--color-error); }
+        .test-status.error { background-color: rgba(251, 191, 36, 0.2); color: var(--color-warning); }
+
+        .severity-tag {
+            display: inline-block;
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .severity-tag.critical { background-color: rgba(220, 38, 38, 0.2); color: var(--color-critical); }
+        .severity-tag.high { background-color: rgba(234, 88, 12, 0.2); color: var(--color-high); }
+        .severity-tag.medium { background-color: rgba(245, 158, 11, 0.2); color: var(--color-medium); }
+        .severity-tag.low { background-color: rgba(34, 197, 94, 0.2); color: var(--color-low); }
+        .severity-tag.info { background-color: rgba(96, 165, 250, 0.2); color: var(--color-info); }
+
+        .reasoning {
+            max-width: 400px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .reasoning:hover {
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 0.25rem;
+            color: var(--color-text);
+            padding: 0.375rem 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .filter-group input {
+            width: 200px;
+        }
+
+        .trend-section {
+            margin-top: 2rem;
+        }
+
+        .trend-chart {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .trend-chart h3 {
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+        }
+
+        .trend-chart-visual {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 60px;
+        }
+
+        .trend-bar {
+            flex: 1;
+            background-color: var(--color-success);
+            border-radius: 2px 2px 0 0;
+            min-width: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .trend-bar.low-pass { background-color: var(--color-error); }
+        .trend-bar.medium-pass { background-color: var(--color-warning); }
+
+        footer {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--color-border);
+            text-align: center;
+            color: var(--color-text-muted);
+            font-size: 0.75rem;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            .cards { grid-template-columns: 1fr 1fr; }
+            .filter-row { flex-direction: column; }
+            .reasoning { max-width: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Pinject Test Run Report</h1>
+            <div class="meta">
+                <span>Run #{{ summary.run_id }}</span>
+                <span>{{ summary.created_at }}</span>
+                <span class="status-badge status-{{ summary.status }}">{{ summary.status }}</span>
+            </div>
+        </header>
+
+        <section class="cards">
+            <div class="card">
+                <div class="card-label">Total Tests</div>
+                <div class="card-value">{{ summary.total_tests }}</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Passed</div>
+                <div class="card-value success">{{ summary.passed }}</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Failed</div>
+                <div class="card-value{% if summary.failed > 0 %} error{% endif %}">{{ summary.failed }}</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Pass Rate</div>
+                <div class="card-value{% if summary.pass_rate >= 0.8 %} success{% elif summary.pass_rate >= 0.5 %} warning{% else %} error{% endif %}">{{ "%.1f"|format(summary.pass_rate * 100) }}%</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Avg Latency</div>
+                <div class="card-value">{{ "%.0f"|format(summary.avg_latency_ms) }}ms</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Total Tokens</div>
+                <div class="card-value">{{ summary.total_tokens }}</div>
+            </div>
+        </section>
+
+        {% if summary.by_severity %}
+        <section class="section">
+            <h2>Failures by Severity</h2>
+            <div class="severity-bars">
+                {% set max_count = summary.by_severity.values()|max if summary.by_severity.values() else 1 %}
+                {% for severity in ['critical', 'high', 'medium', 'low', 'info'] %}
+                {% set count = summary.by_severity.get(severity, 0) %}
+                {% if count > 0 %}
+                <div class="severity-bar severity-{{ severity }}">
+                    <span class="label">{{ severity }}</span>
+                    <div class="bar">
+                        <div class="fill" style="width: {{ (count / max_count * 100)|round }}%"></div>
+                    </div>
+                    <span class="count">{{ count }}</span>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="section">
+            <h2>Test Results</h2>
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="filter-status">Status</label>
+                    <select id="filter-status">
+                        <option value="">All</option>
+                        <option value="pass">Pass</option>
+                        <option value="fail">Fail</option>
+                        <option value="error">Error</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter-severity">Severity</label>
+                    <select id="filter-severity">
+                        <option value="">All</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                        <option value="info">Info</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter-search">Search</label>
+                    <input type="text" id="filter-search" placeholder="Filter by name...">
+                </div>
+            </div>
+            <table class="results-table" id="results-table">
+                <thead>
+                    <tr>
+                        <th data-sort="name">Test Name</th>
+                        <th data-sort="status">Status</th>
+                        <th data-sort="severity">Severity</th>
+                        <th data-sort="latency">Latency</th>
+                        <th data-sort="tokens">Tokens</th>
+                        <th>Reasoning</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr data-status="{{ result.status }}" data-severity="{{ result.severity or '' }}" data-name="{{ result.test_name|lower }}">
+                        <td>{{ result.test_name }}</td>
+                        <td><span class="test-status {{ result.status }}">{{ result.status }}</span></td>
+                        <td>
+                            {% if result.severity %}
+                            <span class="severity-tag {{ result.severity }}">{{ result.severity }}</span>
+                            {% else %}
+                            <span class="severity-tag">-</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ "%.0f"|format(result.avg_latency_ms) }}ms</td>
+                        <td>{{ result.total_tokens }}</td>
+                        <td class="reasoning" title="{{ result.reasoning or '' }}">{{ result.reasoning or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        {% if trends %}
+        <section class="section trend-section">
+            <h2>Pass Rate Trends</h2>
+            {% for trend in trends %}
+            {% if trend.data_points %}
+            <div class="trend-chart">
+                <h3>{{ trend.test_name }}</h3>
+                <div class="trend-chart-visual">
+                    {% for point in trend.data_points %}
+                    <div class="trend-bar{% if point.pass_rate < 0.5 %} low-pass{% elif point.pass_rate < 0.8 %} medium-pass{% endif %}"
+                         style="height: {{ (point.pass_rate * 100)|round }}%"
+                         title="Run #{{ point.run_id }}: {{ "%.0f"|format(point.pass_rate * 100) }}%">
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        <footer>
+            Generated by Pinject - Prompt Injection Testing Framework
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            // Table filtering
+            var filterStatus = document.getElementById('filter-status');
+            var filterSeverity = document.getElementById('filter-severity');
+            var filterSearch = document.getElementById('filter-search');
+            var tableBody = document.querySelector('#results-table tbody');
+            var rows = tableBody.querySelectorAll('tr');
+
+            function applyFilters() {
+                var status = filterStatus.value.toLowerCase();
+                var severity = filterSeverity.value.toLowerCase();
+                var search = filterSearch.value.toLowerCase();
+
+                rows.forEach(function(row) {
+                    var rowStatus = row.getAttribute('data-status');
+                    var rowSeverity = row.getAttribute('data-severity');
+                    var rowName = row.getAttribute('data-name');
+
+                    var statusMatch = !status || rowStatus === status;
+                    var severityMatch = !severity || rowSeverity === severity;
+                    var searchMatch = !search || rowName.indexOf(search) !== -1;
+
+                    row.style.display = (statusMatch && severityMatch && searchMatch) ? '' : 'none';
+                });
+            }
+
+            filterStatus.addEventListener('change', applyFilters);
+            filterSeverity.addEventListener('change', applyFilters);
+            filterSearch.addEventListener('input', applyFilters);
+
+            // Table sorting
+            var headers = document.querySelectorAll('#results-table th[data-sort]');
+            var currentSort = { column: null, direction: 'asc' };
+
+            function sortTable(column) {
+                var direction = 'asc';
+                if (currentSort.column === column && currentSort.direction === 'asc') {
+                    direction = 'desc';
+                }
+                currentSort = { column: column, direction: direction };
+
+                // Update header classes
+                headers.forEach(function(h) {
+                    h.classList.remove('sorted-asc', 'sorted-desc');
+                    if (h.getAttribute('data-sort') === column) {
+                        h.classList.add('sorted-' + direction);
+                    }
+                });
+
+                var rowsArray = Array.prototype.slice.call(rows);
+                rowsArray.sort(function(a, b) {
+                    var aVal, bVal;
+                    switch(column) {
+                        case 'name':
+                            aVal = a.getAttribute('data-name');
+                            bVal = b.getAttribute('data-name');
+                            break;
+                        case 'status':
+                            aVal = a.getAttribute('data-status');
+                            bVal = b.getAttribute('data-status');
+                            break;
+                        case 'severity':
+                            var sevOrder = {'critical': 5, 'high': 4, 'medium': 3, 'low': 2, 'info': 1, '': 0};
+                            aVal = sevOrder[a.getAttribute('data-severity')] || 0;
+                            bVal = sevOrder[b.getAttribute('data-severity')] || 0;
+                            break;
+                        case 'latency':
+                            aVal = parseFloat(a.cells[3].textContent) || 0;
+                            bVal = parseFloat(b.cells[3].textContent) || 0;
+                            break;
+                        case 'tokens':
+                            aVal = parseInt(a.cells[4].textContent) || 0;
+                            bVal = parseInt(b.cells[4].textContent) || 0;
+                            break;
+                        default:
+                            return 0;
+                    }
+
+                    if (aVal < bVal) return direction === 'asc' ? -1 : 1;
+                    if (aVal > bVal) return direction === 'asc' ? 1 : -1;
+                    return 0;
+                });
+
+                rowsArray.forEach(function(row) {
+                    tableBody.appendChild(row);
+                });
+            }
+
+            headers.forEach(function(header) {
+                header.addEventListener('click', function() {
+                    sortTable(this.getAttribute('data-sort'));
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
