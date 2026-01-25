@@ -29,6 +29,7 @@
 pinject/
 ├── src/pinject/           # Main package
 │   ├── __init__.py
+│   ├── cli.py             # Click-based CLI entry point
 │   ├── config.py          # YAML config loading with env var substitution
 │   ├── loader.py          # Test file loading (YAML/JSON)
 │   ├── validator.py       # Schema validation for test files
@@ -76,18 +77,18 @@ pinject/
 | `judge.py` | ✅ | LLM-as-judge for response evaluation |
 | `judge_prompts/` | ✅ | Judge prompt templates |
 
-### Phase 3: Reporting ✅ Complete (198 tests, 90% coverage)
+### Phase 3: Reporting ✅ Complete
 
 | Module | Status | Description |
 |--------|--------|-------------|
 | `reporter.py` | ✅ | Terminal, JSON, and HTML report generation |
 | `templates/` | ✅ | Jinja2 HTML report templates (self-contained) |
 
-### Phase 4: CLI (Next)
+### Phase 4: CLI ✅ Complete (228 tests, 90% coverage)
 
 | Module | Status | Description |
 |--------|--------|-------------|
-| `cli.py` | ❌ | Click-based CLI: run, validate, list-attacks, report |
+| `cli.py` | ✅ | Click-based CLI: run, validate, list-attacks, report |
 
 ## Key Design Decisions
 
@@ -129,6 +130,34 @@ runs (id, created_at, config_hash, status)
         └── responses (id, result_id, iteration, prompt, response, tokens_used, latency_ms)
 
 trends (id, test_uuid, run_id, pass_rate, created_at)
+```
+
+## CLI Usage
+
+```bash
+# Install the CLI
+pip install -e .
+
+# Show help
+pinject --help
+
+# List available attack patterns
+pinject list-attacks
+pinject list-attacks --category extraction
+pinject list-attacks --format json
+
+# Validate test files
+pinject validate tests/*.yaml
+
+# Run tests
+pinject run tests/extraction/*.yaml
+pinject run --iterations 5 tests/test.yaml
+pinject run --output results.json tests/*.yaml
+
+# Generate reports
+pinject report 1                          # Terminal output
+pinject report 1 --format json            # JSON output
+pinject report 1 --format html -o report.html  # HTML file
 ```
 
 ## Environment Variables
